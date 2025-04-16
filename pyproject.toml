@@ -38,3 +38,12 @@ dev = [
     "mypy>=1.8",
 ]
 
+[project.urls]
+Homepage = "https://github.com/HuggingNobody/avlingua"
+Documentation = "https://github.com/HuggingNobody/avlingua/tree/main/docs"
+Issues = "https://github.com/HuggingNobody/avlingua/issues"
+Changelog = "https://github.com/HuggingNobody/avlingua/blob/main/CHANGELOG.md"
+
+[project.scripts]
+avlingua = "avlingua.cli:main"
+
