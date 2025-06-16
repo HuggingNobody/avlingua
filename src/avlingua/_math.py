@@ -61,3 +61,26 @@ def linear(x: FloatArray, weight: FloatArray, bias: FloatArray | None = None) ->
     return out
 
 
+def scaled_dot_product_attention(
+    query: FloatArray,
+    key: FloatArray,
+    value: FloatArray,
+    mask: FloatArray | None = None,
+) -> FloatArray:
+    """标准缩放点积注意力。
+
+    query: (..., Lq, d)，key/value: (..., Lk, d)。返回 (..., Lq, d)。
+    mask 为可加性掩码（被屏蔽位置取 ``-inf``），形状可广播到打分矩阵。
+    """
+    d = query.shape[-1]
+    scores = query @ np.swapaxes(key, -1, -2) / np.sqrt(d)
+    if mask is not None:
+        scores = scores + mask
+    weights = softmax(scores, axis=-1)
+    return weights @ value
+
+
+def l2_normalize(x: FloatArray, axis: int = -1, eps: float = 1e-12) -> FloatArray:
+    """沿给定轴做 L2 归一化，常用于对比检索前的向量整理。"""
+    norm = np.sqrt(np.sum(np.square(x), axis=axis, keepdims=True))
+    return x / np.maximum(norm, eps)
