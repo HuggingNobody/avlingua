@@ -55,3 +55,42 @@ class MultimodalPrompt:
         return np.concatenate(blocks, axis=0)
 
 
+class PromptBuilder:
+    """按模板把文本与模态嵌入组装成 :class:`MultimodalPrompt`。"""
+
+    def __init__(self, tokenizer: SimpleTokenizer | None = None) -> None:
+        self.tokenizer = tokenizer or SimpleTokenizer()
+
+    def build(
+        self,
+        template: str,
+        modality_embeddings: dict[Modality, FloatArray],
+    ) -> MultimodalPrompt:
+        """展开模板中的模态占位符。
+
+        template 中出现 ``<audio>`` / ``<video>`` 处会被替换成对应嵌入块；
+        缺失的模态占位符会被静默丢弃（其文本位置留空）。
+        """
+        segments: list[PromptSegment] = []
+        rendered_parts: list[str] = []
+        marker_map: dict[str, Modality] = {AUDIO_TOKEN: "audio", VIDEO_TOKEN: "video"}
+        for piece in _split_markers(template):
+            modality = marker_map.get(piece)
+            if modality is not None:
+                emb = modality_embeddings.get(modality)
+                if emb is None or emb.shape[0] == 0:
+                    continue
+                segments.append(PromptSegment(kind="modality", modality=modality, embeddings=emb))
+                rendered_parts.append(f"{piece}*{emb.shape[0]}")
+            elif piece:
+                segments.append(PromptSegment(kind="text", text=piece))
+                rendered_parts.append(piece)
+        return MultimodalPrompt(segments=segments, text="".join(rendered_parts))
+
+
+def _split_markers(template: str) -> list[str]:
+    """按模态占位符把模板切成「文本 / 占位符」交替的片段列表。"""
+    import re
+
+    pattern = re.compile(f"({re.escape(AUDIO_TOKEN)}|{re.escape(VIDEO_TOKEN)})")
+    return [p for p in pattern.split(template) if p != ""]
