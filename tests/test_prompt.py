@@ -31,3 +31,13 @@ def test_text_only_prompt(builder):
     assert prompt.modality_embeddings().shape == (0, 0)
 
 
+def test_zero_length_embedding_skipped(builder):
+    prompt = builder.build(f"{AUDIO_TOKEN}x", {"audio": np.zeros((0, 8))})
+    assert prompt.num_modality_tokens == 0
+
+
+def test_segment_order_preserved(builder):
+    emb = {"video": np.zeros((2, 4)), "audio": np.zeros((2, 4))}
+    prompt = builder.build(f"前{VIDEO_TOKEN}中{AUDIO_TOKEN}后", emb)
+    kinds = [s.kind for s in prompt.segments]
+    assert kinds == ["text", "modality", "text", "modality", "text"]
