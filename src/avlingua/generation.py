@@ -66,3 +66,22 @@ def apply_repetition_penalty(
     return out
 
 
+def sample_next_token(
+    logits: FloatArray,
+    config: GenerationConfig,
+    generated: Sequence[int] = (),
+    rng: np.random.Generator | None = None,
+) -> int:
+    """按解码配置从一条 logits 里选出下一个 token id。"""
+    logits = apply_repetition_penalty(logits, generated, config.repetition_penalty)
+    if config.greedy or config.temperature == 0.0:
+        return int(np.argmax(logits))
+
+    scaled = logits / config.temperature
+    scaled = _top_k_filter(scaled, config.top_k)
+    scaled = _top_p_filter(scaled, config.top_p)
+    probs = softmax(scaled, axis=-1)
+    rng = rng or np.random.default_rng(config.seed)
+    return int(rng.choice(len(probs), p=probs))
+
+
