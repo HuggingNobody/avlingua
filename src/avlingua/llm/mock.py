@@ -98,3 +98,23 @@ class MockLLM(BaseLLM):
         )
 
 
+def _bucket(value: float, words: list[str]) -> str:
+    idx = int(np.clip(value * len(words) * 2.0, 0, len(words) - 1))
+    return words[idx]
+
+
+def _segment(text: str) -> list[str]:
+    """按「非空白字符」切分，得到 CJK 友好的 token 序列。"""
+    return [ch for ch in text if not ch.isspace()]
+
+
+def _wants_audio(q: str) -> bool:
+    return any(k in q for k in ("声音", "听", "audio", "sound", "音频"))
+
+
+def _wants_video(q: str) -> bool:
+    return any(k in q for k in ("画面", "看", "视觉", "video", "visual", "场景"))
+
+
+def _wants_caption(q: str) -> bool:
+    return any(k in q for k in ("描述", "caption", "describe", "概括", "总结"))
