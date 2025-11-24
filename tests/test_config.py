@@ -43,3 +43,18 @@ def test_reject_empty_config():
         AVLinguaConfig(audio=None, video=None)
 
 
+def test_load_yaml_missing_dep(tmp_path, monkeypatch):
+    path = tmp_path / "cfg.yaml"
+    path.write_text("llm:\n  hidden_dim: 128\n")
+    import builtins
+
+    real_import = builtins.__import__
+
+    def fake_import(name, *args, **kwargs):
+        if name == "yaml":
+            raise ImportError("no yaml")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+    with pytest.raises(ImportError):
+        AVLinguaConfig.load(path)
