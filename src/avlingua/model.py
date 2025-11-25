@@ -61,3 +61,57 @@ class AVLinguaModel:
         self.prompt_builder = PromptBuilder(self.tokenizer)
 
     # ---- 分步 API -------------------------------------------------------
+    def encode(self, sample: AVSample) -> EncodedSegment:
+        """把原始信号编码成各模态特征序列。"""
+        seg = EncodedSegment()
+        if sample.audio is not None and self.audio_encoder is not None:
+            seg.audio = self.audio_encoder.encode(sample.audio, sample.audio_sr)
+        if sample.video is not None and self.video_encoder is not None:
+            seg.video = self.video_encoder.encode(sample.video, sample.video_fps)
+        return seg
+
+    def project(self, segment: EncodedSegment) -> dict[Modality, FloatArray]:
+        """把各模态特征投影进 LLM 词嵌入空间。"""
+        out: dict[Modality, FloatArray] = {}
+        for modality in segment.available():
+            feats = getattr(segment, modality)
+            assert isinstance(feats, ModalityFeatures)
+            out[modality] = self.projector.project(feats.features)
+        return out
+
+    def generate(
+        self,
+        sample: AVSample,
+        instruction: str,
+        config: GenerationConfig | None = None,
+    ) -> GenerationOutput:
+        """端到端：给定素材与指令，产出文本回复。"""
+        config = config or GenerationConfig()
+        segment = self.encode(sample)
+        projected = self.project(segment)
+        template = self._default_template(segment.available(), instruction)
+        prompt = self.prompt_builder.build(template, projected)
+        return self.llm.generate(prompt, config)
+
+    # ---- 便捷任务封装 ---------------------------------------------------
+    def caption(self, sample: AVSample, config: GenerationConfig | None = None) -> str:
+        """视频描述：无需显式指令，直接概括素材内容。"""
+        return self.generate(sample, "请描述这段素材的内容。", config).text
+
+    def answer(
+        self, sample: AVSample, question: str, config: GenerationConfig | None = None
+    ) -> str:
+        """视听问答：针对素材回答问题。"""
+        return self.generate(sample, question, config).text
+
+    def _default_template(self, modalities: list[Modality], instruction: str) -> str:
+        markers = []
+        if "video" in modalities:
+            markers.append(VIDEO_TOKEN)
+        if "audio" in modalities:
+            markers.append(AUDIO_TOKEN)
+        prefix = "".join(markers)
+        return f"{prefix}{instruction}"
+
+    # ---- 从配置构建 -----------------------------------------------------
+    @classmethod
