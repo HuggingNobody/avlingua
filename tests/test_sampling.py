@@ -36,3 +36,31 @@ def test_fps_rejects_bad_rate():
         fps_indices(10, 0.0, 5.0)
 
 
+def test_keyframe_always_keeps_first():
+    frames = np.zeros((5, 4, 4))
+    assert keyframe_indices(frames)[0] == 0
+
+
+def test_keyframe_detects_changes():
+    frames = np.zeros((6, 4, 4))
+    frames[3:] = 1.0  # 第 3 帧发生突变
+    idx = keyframe_indices(frames, threshold=0.1)
+    assert 3 in idx
+
+
+def test_keyframe_caps_max_frames():
+    rng = np.random.default_rng(0)
+    frames = rng.standard_normal((50, 4, 4))
+    idx = keyframe_indices(frames, max_frames=5, threshold=0.0)
+    assert len(idx) <= 5
+
+
+def test_sample_frames_selects():
+    frames = np.arange(5 * 4).reshape(5, 4)
+    picked = sample_frames(frames, [0, 2, 4])
+    assert picked.shape == (3, 4)
+
+
+def test_sample_frames_empty_raises():
+    with pytest.raises(ValueError):
+        sample_frames(np.zeros((3, 2)), [])
