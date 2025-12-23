@@ -23,3 +23,27 @@ def test_info_nce_lower_when_aligned():
     assert aligned < shuffled
 
 
+def test_recall_perfect_when_identity():
+    x = np.random.default_rng(1).standard_normal((10, 16))
+    sim = cosine_similarity_matrix(x, x)
+    assert recall_at_k(sim, 1) == 1.0
+
+
+def test_median_rank_zero_when_perfect():
+    x = np.random.default_rng(2).standard_normal((6, 8))
+    sim = cosine_similarity_matrix(x, x)
+    assert median_rank(sim) == 0.0
+
+
+def test_retrieval_report_fields():
+    x = np.random.default_rng(3).standard_normal((12, 8))
+    report = RetrievalReport.from_similarity(cosine_similarity_matrix(x, x))
+    assert report.recall_at_1 == 1.0
+    assert isinstance(report.median_rank, float)
+
+
+def test_info_nce_shape_mismatch():
+    import pytest
+
+    with pytest.raises(ValueError):
+        info_nce_loss(np.zeros((4, 8)), np.zeros((3, 8)))
