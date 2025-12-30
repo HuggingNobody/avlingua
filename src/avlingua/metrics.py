@@ -81,3 +81,32 @@ def rouge_l(prediction: str, reference: str, beta: float = 1.2) -> float:
     return (1 + beta2) * precision * recall / (recall + beta2 * precision)
 
 
+def cider(prediction: str, references: Sequence[str], max_n: int = 4) -> float:
+    """CIDEr 的单样本近似：对 1..n gram 做 TF 加权余弦相似再平均。
+
+    完整 CIDEr 需要在整个语料上估计 IDF，这里退化为 TF 版本，用于相对比较。
+    """
+    pred = tokenize(prediction)
+    scores = []
+    for n in range(1, max_n + 1):
+        pred_vec = _ngrams(pred, n)
+        ref_vecs = [_ngrams(tokenize(r), n) for r in references]
+        ref_vecs = [v for v in ref_vecs if v]
+        if not pred_vec or not ref_vecs:
+            scores.append(0.0)
+            continue
+        sims = [_cosine(pred_vec, rv) for rv in ref_vecs]
+        scores.append(sum(sims) / len(sims))
+    return sum(scores) / max_n * 10.0
+
+
+def _cosine(a: Counter, b: Counter) -> float:
+    keys = set(a) | set(b)
+    dot = sum(a[k] * b[k] for k in keys)
+    na = math.sqrt(sum(v * v for v in a.values()))
+    nb = math.sqrt(sum(v * v for v in b.values()))
+    if na == 0 or nb == 0:
+        return 0.0
+    return dot / (na * nb)
+
+
