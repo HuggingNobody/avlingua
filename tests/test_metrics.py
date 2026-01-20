@@ -31,3 +31,22 @@ def test_rouge_l_empty():
     assert rouge_l("", "abc") == 0.0
 
 
+def test_cider_higher_for_match():
+    refs = ["a red car on the road"]
+    good = cider("a red car on the road", refs)
+    bad = cider("blue sky above", refs)
+    assert good > bad
+
+
+def test_exact_match_normalizes():
+    assert exact_match("  Yes ", "yes") == 1.0
+    assert exact_match("no", "yes") == 0.0
+
+
+def test_token_f1_partial_overlap():
+    score = token_f1("the cat sat", "the cat")
+    assert 0.0 < score <= 1.0
+
+
+def test_token_f1_no_overlap():
+    assert token_f1("abc", "xyz") == 0.0
