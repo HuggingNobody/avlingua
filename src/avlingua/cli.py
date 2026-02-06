@@ -51,3 +51,40 @@ def _make_model(projector_kind: str) -> AVLinguaModel:
     return AVLinguaModel.from_config(config)
 
 
+def _cmd_demo(args: argparse.Namespace) -> int:
+    model = _make_model(args.projector)
+    sample = synth_sample(seed=args.seed)
+    answer = model.answer(sample, args.question)
+    print(f"问题：{args.question}")
+    print(f"回答：{answer}")
+    return 0
+
+
+def _cmd_caption(args: argparse.Namespace) -> int:
+    model = _make_model(args.projector)
+    sample = synth_sample(seed=args.seed)
+    cfg = GenerationConfig(max_new_tokens=args.max_new_tokens)
+    print(model.caption(sample, cfg))
+    return 0
+
+
+def _cmd_info(_: argparse.Namespace) -> int:
+    from .encoders import MockAudioEncoder, MockVideoEncoder  # noqa: F401
+    from .projectors import LinearProjector, MLPProjector, QFormerProjector  # noqa: F401
+
+    print(f"avlingua {__version__}")
+    print("编码器: mock-audio, mock-video")
+    print("投影器: linear, mlp, qformer")
+    print("LLM 后端: mock (内置), torch (可选)")
+    return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    handlers = {"demo": _cmd_demo, "caption": _cmd_caption, "info": _cmd_info}
+    return handlers[args.command](args)
+
+
+if __name__ == "__main__":  # pragma: no cover
+    sys.exit(main())
