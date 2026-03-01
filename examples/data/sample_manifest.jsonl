@@ -1,0 +1,4 @@
+{"uid": "demo-001", "instruction": "请描述这段素材的内容。", "reference": "画面缓慢变化，伴随轻微的背景声音。"}
+{"uid": "demo-002", "instruction": "画面里有什么？", "reference": "一个方块在画面中平移。"}
+{"uid": "demo-003", "instruction": "这段声音听起来怎么样？", "reference": "声音较为轻柔平缓。"}
+{"uid": "demo-004", "instruction": "总结音频与视频的整体氛围。", "reference": "整体氛围安静舒缓。"}
