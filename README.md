@@ -19,3 +19,18 @@ AVLingua 把音频编码器（如 Whisper / BEATs）与视频编码器（如 CLI
  (音/视频)     (T, D_enc)     (M, D_llm)    <video><audio>…        (回答/描述)
 ```
 
+## 为什么再造一个框架
+
+现有的 Video-LLaMA / LLaVA 系工作把「编码器 → 投影器 → LLM」耦合在庞大的
+训练脚本里，想单独替换投影器、对比不同重采样策略、或在没有 GPU 的机器上
+跑通一条最小链路都很费劲。AVLingua 的取舍是：
+
+- **核心纯 NumPy、零重依赖**：编码器、投影器、解码栈、提示词组装、评测指标
+  全部只依赖 NumPy，`pip install avlingua` 即可在 CPU / 无网络环境完整跑通。
+- **确定性 mock 后端**：内置可复现的 mock 音视频编码器与 mock LLM，让整条
+  链路无需任何预训练权重就能运行、测试与教学。
+- **投影器可插拔**：线性、MLP、Q-Former 查询重采样三种适配层开箱即用，
+  遵循统一接口，方便做消融。
+- **真实后端可选**：安装 `avlingua[torch]` 后，把编码器与 LLM 换成 HuggingFace
+  预训练权重，接口保持不变。
+
