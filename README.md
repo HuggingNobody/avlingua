@@ -70,3 +70,17 @@ avlingua demo -q "有什么声音？" --projector qformer
 avlingua caption --projector mlp
 ```
 
+## 核心组件
+
+| 模块 | 作用 |
+| --- | --- |
+| `avlingua.encoders` | 音/视频编码器（mock + 可选 torch） |
+| `avlingua.projectors` | 线性 / MLP / Q-Former 投影器，把特征接入 LLM 空间 |
+| `avlingua.prompt` | 多模态提示词组装：占位符 `<audio>` / `<video>` 展开 |
+| `avlingua.generation` | 解码栈：温度、top-k、top-p、重复惩罚 |
+| `avlingua.llm` | 语言模型后端（mock + 可选 HuggingFace 因果 LM） |
+| `avlingua.alignment` | 跨模态对比对齐与检索评测 |
+| `avlingua.metrics` | BLEU / ROUGE-L / CIDEr / QA-F1 |
+
+更完整的说明见 [`docs/`](docs/)：架构、用法、设计笔记与 API 参考。
+
