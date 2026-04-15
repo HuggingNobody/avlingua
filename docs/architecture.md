@@ -53,3 +53,19 @@ LLM 只接受一维序列，因此需要把文本与模态嵌入交织：模板�
 
 与后端无关的采样逻辑：温度缩放、top-k / top-p 截断、重复惩罚、贪心/随机。
 
+## 顶层编排 `avlingua.model.AVLinguaModel`
+
+`AVLinguaModel` 把上述组件串起来，暴露三个层次的 API：
+
+- 分步：`encode()` → `project()`；
+- 端到端：`generate(sample, instruction, config)`；
+- 便捷任务：`caption()` / `answer()`。
+
+`AVLinguaModel.from_config(AVLinguaConfig)` 根据配置装配整条链路。
+
+## 旁路组件
+
+- `avlingua.alignment`：接入 LLM 之前用 InfoNCE 做跨模态对齐，并提供检索评测。
+- `avlingua.sampling`：长视频抽帧策略。
+- `avlingua.metrics`：BLEU / ROUGE-L / CIDEr / QA 指标。
+- `avlingua.data`：合成数据与 JSONL 清单读取。
