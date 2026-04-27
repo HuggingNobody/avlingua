@@ -67,3 +67,28 @@ config.save("model.json")
 restored = AVLinguaConfig.load("model.json")   # .yaml 需安装 PyYAML
 ```
 
+## 命令行
+
+```bash
+avlingua info
+avlingua demo -q "有什么声音？" --projector qformer
+avlingua caption --projector mlp --max-new-tokens 48
+```
+
+## 评测
+
+```python
+from avlingua.metrics import bleu, rouge_l, token_f1
+
+pred = model.answer(sample, "画面里有什么？")
+print(bleu(pred, "参考答案"), rouge_l(pred, "参考答案"))
+```
+
+> 提示：BLEU / ROUGE-L 默认按空白分词，评测中文前请先自行分词（如 jieba），
+> 再把分好的字符串传入。
+
+## 接入真实权重
+
+安装 `avlingua[torch]` 后，可用 `LLMConfig(backend="torch", model_name=...)`
+把语言模型换成 HuggingFace 因果 LM；投影后的模态嵌入会被拼进 `inputs_embeds`
+再交给 `model.generate` 解码。编码器同理可替换为预训练视觉/音频模型。
