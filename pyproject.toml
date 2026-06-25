@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "avlingua"
-version = "0.2.0"
+version = "0.3.0"
 description = "把预训练音视频编码器接入大语言模型的多模态框架：视听问答、视频描述与指令跟随"
 readme = "README.md"
 requires-python = ">=3.10"
