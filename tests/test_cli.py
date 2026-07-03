@@ -22,3 +22,13 @@ def test_caption_command(capsys):
     assert out.strip()
 
 
+def test_parser_requires_command():
+    parser = build_parser()
+    with pytest.raises(SystemExit):
+        parser.parse_args([])
+
+
+def test_version_flag():
+    parser = build_parser()
+    with pytest.raises(SystemExit):
+        parser.parse_args(["--version"])
