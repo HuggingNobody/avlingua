@@ -55,3 +55,18 @@ class MockAudioEncoder(BaseEncoder):
             timestamps=np.asarray(stamps, dtype=np.float64),
         )
 
+    def _window_stats(self, chunk: FloatArray) -> FloatArray:
+        """把一个窗口压缩成固定长度的谱/时域统计向量。"""
+        if chunk.size == 0:
+            return np.zeros(self._num_stats)
+        spectrum = np.abs(np.fft.rfft(chunk))
+        # 取对数能量谱的分段均值，得到粗粒度的频带描述。
+        bands = np.array_split(spectrum, self._num_stats - 4)
+        band_energy = [float(np.log1p(np.mean(b))) if b.size else 0.0 for b in bands]
+        extra = [
+            float(np.mean(chunk)),
+            float(np.std(chunk)),
+            float(np.mean(np.abs(np.diff(chunk)))) if chunk.size > 1 else 0.0,
+            float(np.sqrt(np.mean(np.square(chunk)))),
+        ]
+        return np.asarray(band_energy + extra, dtype=np.float64)
