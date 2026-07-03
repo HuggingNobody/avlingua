@@ -51,3 +51,14 @@ def test_video_question_focuses_on_visual():
     assert "画面" in out or "视觉" in out
 
 
+def test_max_new_tokens_truncates():
+    llm = MockLLM()
+    cfg = GenerationConfig(max_new_tokens=1)
+    out = llm.generate(_prompt("描述"), cfg)
+    assert out.finish_reason == "length"
+
+
+def test_prompt_token_count_reported():
+    llm = MockLLM()
+    out = llm.generate(_prompt("hi", video_steps=4, audio_steps=2), GenerationConfig())
+    assert out.num_prompt_tokens >= 6
