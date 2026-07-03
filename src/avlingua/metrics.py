@@ -110,3 +110,25 @@ def _cosine(a: Counter, b: Counter) -> float:
     return dot / (na * nb)
 
 
+def exact_match(prediction: str, reference: str) -> float:
+    """归一化后的精确匹配（0/1）。"""
+    return float(_normalize(prediction) == _normalize(reference))
+
+
+def token_f1(prediction: str, reference: str) -> float:
+    """SQuAD 式的 token 级 F1。"""
+    pred = tokenize(_normalize(prediction))
+    ref = tokenize(_normalize(reference))
+    if not pred or not ref:
+        return float(pred == ref)
+    common = Counter(pred) & Counter(ref)
+    overlap = sum(common.values())
+    if overlap == 0:
+        return 0.0
+    precision = overlap / len(pred)
+    recall = overlap / len(ref)
+    return 2 * precision * recall / (precision + recall)
+
+
+def _normalize(text: str) -> str:
+    return " ".join(text.lower().strip().split())
