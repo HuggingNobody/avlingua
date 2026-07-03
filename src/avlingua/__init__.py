@@ -4,15 +4,25 @@ from __future__ import annotations
 
 from .config import AVLinguaConfig, EncoderConfig, LLMConfig, ProjectorConfig
 from .encoders import MockAudioEncoder, MockVideoEncoder
+from .generation import GenerationConfig, GenerationOutput
+from .model import AVLinguaModel, AVSample
+from .projectors import LinearProjector, MLPProjector, QFormerProjector
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "__version__",
+    "AVLinguaModel",
+    "AVSample",
     "AVLinguaConfig",
     "EncoderConfig",
     "ProjectorConfig",
     "LLMConfig",
+    "GenerationConfig",
+    "GenerationOutput",
     "MockAudioEncoder",
     "MockVideoEncoder",
+    "LinearProjector",
+    "MLPProjector",
+    "QFormerProjector",
 ]
