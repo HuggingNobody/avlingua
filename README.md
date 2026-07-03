@@ -34,3 +34,31 @@ AVLingua 把音频编码器（如 Whisper / BEATs）与视频编码器（如 CLI
 - **真实后端可选**：安装 `avlingua[torch]` 后，把编码器与 LLM 换成 HuggingFace
   预训练权重，接口保持不变。
 
+## 安装
+
+```bash
+pip install avlingua              # 纯 NumPy 核心
+pip install "avlingua[torch]"     # 追加 torch + transformers 后端
+```
+
+从源码安装：
+
+```bash
+git clone https://github.com/HuggingNobody/avlingua.git
+cd avlingua
+pip install -e ".[dev]"
+```
+
+## 快速上手
+
+```python
+from avlingua import AVLinguaConfig, AVLinguaModel
+from avlingua.data import synth_sample
+
+model = AVLinguaModel.from_config(AVLinguaConfig())
+sample = synth_sample(seed=0)          # 一段合成的音视频素材
+
+print(model.caption(sample))                     # 视频描述
+print(model.answer(sample, "画面里发生了什么？"))   # 视听问答
+```
+
