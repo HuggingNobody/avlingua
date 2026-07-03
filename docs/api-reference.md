@@ -59,3 +59,41 @@ AVSample(audio=None, audio_sr=16000.0, video=None, video_fps=1.0)
 - `PromptBuilder(tokenizer=None).build(template, modality_embeddings) -> MultimodalPrompt`
 - `MultimodalPrompt.num_modality_tokens` / `modality_embeddings()`
 
+## 生成
+
+### ★ `GenerationConfig`
+
+```python
+GenerationConfig(max_new_tokens=64, temperature=0.7, top_k=0,
+                 top_p=1.0, repetition_penalty=1.0, greedy=True, seed=0)
+```
+
+### ★ `GenerationOutput`
+
+字段：`text`、`finish_reason`、`num_prompt_tokens`、`num_generated_tokens`。
+
+其他：`sample_next_token(logits, config, generated=(), rng=None)`、
+`apply_repetition_penalty(logits, generated, penalty)`。
+
+## 语言模型
+
+- ★ `MockLLM(hidden_dim=384).generate(prompt, config) -> GenerationOutput`
+- `TorchCausalLLM(model_name="gpt2", hidden_dim=768)`（需 `[torch]`）
+
+## 对齐与检索
+
+- ★ `info_nce_loss(audio_emb, video_emb, temperature=0.07) -> float`
+- `cosine_similarity_matrix(a, b)` / `recall_at_k(sim, k)` / `median_rank(sim)`
+- ★ `RetrievalReport.from_similarity(sim)`
+
+## 指标
+
+`bleu`、`rouge_l`、`cider`、`exact_match`、`token_f1`、`tokenize`。
+
+## 数据
+
+`synth_audio`、`synth_video`、`synth_sample`、`read_manifest`、`AVExample`。
+
+## 抽帧
+
+`uniform_indices`、`fps_indices`、`keyframe_indices`、`sample_frames`。
