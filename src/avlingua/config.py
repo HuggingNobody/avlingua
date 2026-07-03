@@ -51,3 +51,55 @@ class LLMConfig:
 
 
 @dataclass
+class AVLinguaConfig:
+    """一个完整多模态模型的顶层配置。"""
+
+    audio: EncoderConfig | None = field(default_factory=EncoderConfig)
+    video: EncoderConfig | None = field(default_factory=EncoderConfig)
+    projector: ProjectorConfig = field(default_factory=ProjectorConfig)
+    llm: LLMConfig = field(default_factory=LLMConfig)
+    generation: GenerationConfig = field(default_factory=GenerationConfig)
+
+    def __post_init__(self) -> None:
+        if self.audio is None and self.video is None:
+            raise ValueError("音频与视频编码器不能同时为空")
+
+    # ---- 序列化 ---------------------------------------------------------
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "audio": asdict(self.audio) if self.audio else None,
+            "video": asdict(self.video) if self.video else None,
+            "projector": asdict(self.projector),
+            "llm": asdict(self.llm),
+            "generation": asdict(self.generation),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> AVLinguaConfig:
+        audio = EncoderConfig(**data["audio"]) if data.get("audio") else None
+        video = EncoderConfig(**data["video"]) if data.get("video") else None
+        return cls(
+            audio=audio,
+            video=video,
+            projector=ProjectorConfig(**data.get("projector", {})),
+            llm=LLMConfig(**data.get("llm", {})),
+            generation=GenerationConfig(**data.get("generation", {})),
+        )
+
+    def save(self, path: str | Path) -> None:
+        Path(path).write_text(json.dumps(self.to_dict(), ensure_ascii=False, indent=2))
+
+    @classmethod
+    def load(cls, path: str | Path) -> AVLinguaConfig:
+        p = Path(path)
+        text = p.read_text()
+        data = _load_yaml(text) if p.suffix in (".yaml", ".yml") else json.loads(text)
+        return cls.from_dict(data)
+
+
+def _load_yaml(text: str) -> dict[str, Any]:
+    try:
+        import yaml  # type: ignore[import-untyped]
+    except ImportError as exc:  # pragma: no cover - 取决于可选依赖
+        raise ImportError("读取 YAML 配置需要安装 PyYAML：pip install pyyaml") from exc
+    return yaml.safe_load(text)
