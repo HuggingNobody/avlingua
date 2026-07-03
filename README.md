@@ -62,3 +62,11 @@ print(model.caption(sample))                     # 视频描述
 print(model.answer(sample, "画面里发生了什么？"))   # 视听问答
 ```
 
+命令行：
+
+```bash
+avlingua info                                   # 查看可用组件
+avlingua demo -q "有什么声音？" --projector qformer
+avlingua caption --projector mlp
+```
+
