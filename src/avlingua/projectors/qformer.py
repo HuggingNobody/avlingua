@@ -58,3 +58,11 @@ class QFormerProjector(BaseProjector):
         ff = linear(gelu(linear(hidden, self.w_ff1)), self.w_ff2)
         return layer_norm(hidden + ff)
 
+    def _multi_head(self, q: FloatArray, k: FloatArray, v: FloatArray) -> FloatArray:
+        """把 (L, D) 拆成多头，逐头做缩放点积注意力再拼回。"""
+        m, t = q.shape[0], k.shape[0]
+        q = q.reshape(m, self.num_heads, self.head_dim).transpose(1, 0, 2)
+        k = k.reshape(t, self.num_heads, self.head_dim).transpose(1, 0, 2)
+        v = v.reshape(t, self.num_heads, self.head_dim).transpose(1, 0, 2)
+        out = scaled_dot_product_attention(q, k, v)  # (H, M, head_dim)
+        return np.ascontiguousarray(out.transpose(1, 0, 2)).reshape(m, self.output_dim)
