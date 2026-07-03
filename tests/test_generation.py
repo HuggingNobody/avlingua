@@ -42,3 +42,22 @@ def test_repetition_penalty_noop_when_one():
     assert np.array_equal(apply_repetition_penalty(logits, [0], 1.0), logits)
 
 
+def test_top_k_restricts_support():
+    logits = np.array([1.0, 2.0, 3.0, 4.0])
+    cfg = GenerationConfig(greedy=False, temperature=1.0, top_k=1, seed=0)
+    # top_k=1 只保留最大 logit，采样必然落在下标 3。
+    assert sample_next_token(logits, cfg) == 3
+
+
+def test_sampling_is_seed_deterministic():
+    logits = np.array([1.0, 1.0, 1.0, 1.0])
+    cfg = GenerationConfig(greedy=False, temperature=1.0, seed=42)
+    a = sample_next_token(logits, cfg, rng=np.random.default_rng(42))
+    b = sample_next_token(logits, cfg, rng=np.random.default_rng(42))
+    assert a == b
+
+
+def test_top_p_keeps_at_least_one():
+    logits = np.array([10.0, 0.0, 0.0])
+    cfg = GenerationConfig(greedy=False, temperature=1.0, top_p=0.1, seed=1)
+    assert sample_next_token(logits, cfg) == 0
