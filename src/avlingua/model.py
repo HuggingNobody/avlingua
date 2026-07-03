@@ -115,3 +115,43 @@ class AVLinguaModel:
 
     # ---- 从配置构建 -----------------------------------------------------
     @classmethod
+    def from_config(cls, config: AVLinguaConfig) -> AVLinguaModel:
+        audio_enc = _build_encoder(config.audio, "audio") if config.audio else None
+        video_enc = _build_encoder(config.video, "video") if config.video else None
+        enc_dim = (config.audio or config.video).dim  # type: ignore[union-attr]
+        projector = _build_projector(config.projector, enc_dim, config.llm.hidden_dim)
+        llm = _build_llm(config.llm)
+        return cls(audio_enc, video_enc, projector, llm)
+
+
+def _build_encoder(cfg, modality: Modality) -> BaseEncoder:  # type: ignore[no-untyped-def]
+    if cfg.name != "mock":
+        raise ValueError(f"离线核心仅内置 mock 编码器，收到 '{cfg.name}'")
+    if modality == "audio":
+        return MockAudioEncoder(output_dim=cfg.dim, **cfg.params)
+    return MockVideoEncoder(output_dim=cfg.dim, **cfg.params)
+
+
+def _build_projector(cfg, input_dim: int, output_dim: int) -> BaseProjector:  # type: ignore[no-untyped-def]
+    if cfg.kind == "linear":
+        return LinearProjector(input_dim, output_dim)
+    if cfg.kind == "mlp":
+        return MLPProjector(input_dim, output_dim, hidden_dim=cfg.hidden_dim)
+    if cfg.kind == "qformer":
+        return QFormerProjector(
+            input_dim,
+            output_dim,
+            num_query_tokens=cfg.num_query_tokens,
+            num_heads=cfg.num_heads,
+        )
+    raise ValueError(f"未知投影器类型 '{cfg.kind}'")
+
+
+def _build_llm(cfg) -> BaseLLM:  # type: ignore[no-untyped-def]
+    if cfg.backend == "mock":
+        return MockLLM(hidden_dim=cfg.hidden_dim)
+    if cfg.backend == "torch":  # pragma: no cover - 需要可选依赖
+        from .llm.torch_backend import TorchCausalLLM
+
+        return TorchCausalLLM(model_name=cfg.model_name or "gpt2", hidden_dim=cfg.hidden_dim)
+    raise ValueError(f"未知 LLM 后端 '{cfg.backend}'")
