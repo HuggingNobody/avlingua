@@ -66,3 +66,25 @@ ignore = ["RUF001", "RUF002", "RUF003"]  # 允许中文标点/全角字符
 "tests/*" = ["E501"]
 "examples/*" = ["E501", "I001"]
 
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-ra --strict-markers"
+testpaths = ["tests"]
+
+[tool.mypy]
+files = ["src"]
+warn_redundant_casts = true
+warn_unused_ignores = false
+no_implicit_optional = true
+
+[[tool.mypy.overrides]]
+module = ["torch.*", "transformers.*", "yaml"]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+branch = true
+source = ["avlingua"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_lines = ["pragma: no cover", "raise NotImplementedError", "if TYPE_CHECKING:"]
