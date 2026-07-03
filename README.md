@@ -93,3 +93,6 @@ mypy src
 pytest --cov=avlingua
 ```
 
+## 许可证
+
+[MIT](LICENSE) © You Tao
