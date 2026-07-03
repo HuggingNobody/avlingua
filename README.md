@@ -84,3 +84,12 @@ avlingua caption --projector mlp
 
 更完整的说明见 [`docs/`](docs/)：架构、用法、设计笔记与 API 参考。
 
+## 开发
+
+```bash
+pip install -e ".[dev]"
+ruff check src tests
+mypy src
+pytest --cov=avlingua
+```
+
