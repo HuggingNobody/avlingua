@@ -52,3 +52,22 @@ class MockVideoEncoder(BaseEncoder):
             return signal
         raise ValueError(f"视频张量必须是 3 或 4 维，收到形状 {signal.shape}")
 
+    def _frame_stats(self, frame: FloatArray) -> FloatArray:
+        h, w = frame.shape
+        gh, gw = max(1, h // self.grid), max(1, w // self.grid)
+        cells = []
+        for i in range(self.grid):
+            for j in range(self.grid):
+                cell = frame[i * gh : (i + 1) * gh, j * gw : (j + 1) * gw]
+                cells.append(float(np.mean(cell)) if cell.size else 0.0)
+        gy, gx = np.gradient(frame)
+        edges = float(np.mean(np.hypot(gy, gx)))
+        extra = [
+            float(np.mean(frame)),
+            float(np.std(frame)),
+            edges,
+            float(np.max(frame)),
+            float(np.min(frame)),
+            float(np.median(frame)),
+        ]
+        return np.asarray(cells + extra, dtype=np.float64)
