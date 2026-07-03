@@ -85,3 +85,24 @@ def sample_next_token(
     return int(rng.choice(len(probs), p=probs))
 
 
+def _top_k_filter(logits: FloatArray, k: int) -> FloatArray:
+    if k <= 0 or k >= logits.shape[-1]:
+        return logits
+    out = logits.copy()
+    threshold = np.sort(out)[-k]
+    out[out < threshold] = -np.inf
+    return out
+
+
+def _top_p_filter(logits: FloatArray, p: float) -> FloatArray:
+    if p >= 1.0:
+        return logits
+    order = np.argsort(logits)[::-1]
+    probs = softmax(logits[order], axis=-1)
+    cumulative = np.cumsum(probs)
+    # 保留使累计概率首次跨过 p 的最小前缀。
+    keep = cumulative <= p
+    keep[0] = True  # 至少保留最高概率的 token
+    out = np.full_like(logits, -np.inf)
+    out[order[keep]] = logits[order[keep]]
+    return out
